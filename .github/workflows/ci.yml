@@ -1,0 +1,39 @@
+name: practice
+on: [push, workflow_dispatch]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GIT_COMMIT: ${{ github.sha }}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+      - name: Quality gate and release
+        run: .venv/bin/python pipeline.py
+      - name: Tests
+        run: .venv/bin/python -m pytest -q
+      - name: Docker smoke
+        run: |
+          docker build -t practice:v2 .
+          docker run -d --name practice -p 8000:8000 practice:v2
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 localhost:8000/health
+          curl -fsS localhost:8000/predict -H 'Content-Type: application/json' -d '{"quiz":8,"lab":0}' | grep '"repeat":1'
+          docker logs practice
+      - name: Airflow
+        run: |
+          python -m venv .air
+          .air/bin/pip install apache-airflow==2.10.5 --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt
+          .air/bin/airflow db migrate
+      - name: Block v1
+        run: MODEL_VERSION=v1 .air/bin/python dags/practice.py
+      - name: Publish v2
+        run: .air/bin/python dags/practice.py
+      - name: Repeat v2
+        run: .air/bin/python dags/practice.py

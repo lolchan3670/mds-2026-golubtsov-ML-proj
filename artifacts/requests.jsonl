@@ -1,0 +1,8 @@
+{"request_id": "c15bb5fa52f7406a9d1e274be2c6df70", "version": "v2", "status": 200, "route": "/health", "bytes": "unknown", "result": null, "ms": 1.411}
+{"request_id": "e24ce4c968b94e10a5ca39cae5b756e7", "version": "v2", "status": 200, "route": "/version", "bytes": "unknown", "result": null, "ms": 1.176}
+{"request_id": "da292885dd0949e3987e1de6d0811f51", "version": "v2", "status": 200, "route": "/predict", "bytes": "18", "result": 1, "ms": 4.63}
+{"request_id": "3204a167ed654160becc53d6c741b79a", "version": "v2", "status": 422, "route": "/predict", "bytes": "19", "result": null, "ms": 0.773}
+{"request_id": "0d8c9a4f298b4ab19f09ea9809f7a3a2", "version": "v2", "status": 422, "route": "/predict", "bytes": "19", "result": null, "ms": 0.735}
+{"request_id": "93922ba124a54281932e63cfb65d8ef5", "version": "v2", "status": 422, "route": "/predict", "bytes": "21", "result": null, "ms": 0.683}
+{"request_id": "3700f19d557340f7aaef281356913e97", "version": "v2", "status": 422, "route": "/predict", "bytes": "44", "result": null, "ms": 0.67}
+{"request_id": "641821d2944a455e8bce25d07e484c5f", "version": "v2", "status": 422, "route": "/predict", "bytes": "0", "result": null, "ms": 0.831}
