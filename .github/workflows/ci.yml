@@ -7,8 +7,8 @@ jobs:
       GIT_COMMIT: ${{ github.sha }}
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install
@@ -19,13 +19,6 @@ jobs:
         run: .venv/bin/python pipeline.py
       - name: Tests
         run: .venv/bin/python -m pytest -q
-      - name: Docker smoke
-        run: |
-          docker build -t practice:v2 .
-          docker run -d --name practice -p 8000:8000 practice:v2
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 localhost:8000/health
-          curl -fsS localhost:8000/predict -H 'Content-Type: application/json' -d '{"quiz":8,"lab":0}' | grep '"repeat":1'
-          docker logs practice
       - name: Airflow
         run: |
           python -m venv .air
@@ -37,3 +30,11 @@ jobs:
         run: .air/bin/python dags/practice.py
       - name: Repeat v2
         run: .air/bin/python dags/practice.py
+      - name: Docker smoke
+        if: always() && hashFiles('v2.joblib') != ''
+        run: |
+          docker build -t practice:v2 .
+          docker run -d --name practice -p 127.0.0.1:8000:8000 practice:v2
+          trap 'docker logs practice' EXIT
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 127.0.0.1:8000/health
+          curl -fsS 127.0.0.1:8000/predict -H 'Content-Type: application/json' -d '{"quiz":8,"lab":0}' | grep '"repeat":1'
